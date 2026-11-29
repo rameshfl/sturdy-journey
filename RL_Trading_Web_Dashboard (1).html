@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RL Trading — Multi-Market Dashboard</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2b;--panel2:#142137;--line:#24334b;--muted:#8fa2bd;--text:#eaf1fb;--green:#23c483;--red:#ff647c;--blue:#5da9ff;--amber:#f6bd4b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#142540 0,#080d18 48%);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,Segoe UI,Arial}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#0a1220e8;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;letter-spacing:.4px}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#27d69a,#3685ff);display:grid;place-items:center;color:#061321;font-weight:900}
+.topright{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px}.live{color:var(--green)}.pill{border:1px solid var(--line);background:#111e31;padding:8px 11px;border-radius:9px}
+main{max-width:1500px;margin:auto;padding:22px 26px 42px}.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.5px}.pagehead h1{font-size:25px;margin:6px 0}.sub{color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap}
+button,select{border:1px solid var(--line);background:#14243a;color:var(--text);border-radius:9px;padding:10px 13px;font-weight:650;cursor:pointer}button.primary{background:linear-gradient(135deg,#1eae7b,#168fbe);border:0;color:#041a1c}button.danger{background:#341b2a;border-color:#713046;color:#ff9bac}button:focus,select:focus{outline:2px solid #5da9ff}
+.notice{padding:11px 14px;border:1px solid #66522c;background:#2b2416;color:#f4d28a;border-radius:10px;margin-bottom:17px;font-size:12px}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}.card{background:linear-gradient(180deg,#111d30,#0e1828);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;box-shadow:0 10px 28px #0002}.klabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}.kvalue{font-size:23px;font-weight:750;margin:8px 0 4px}.kfoot{font-size:11px;color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.amber{color:var(--amber)}
+.mainrow{grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);margin-bottom:14px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.cardhead h2{font-size:14px;margin:0}.muted{color:var(--muted)}.chartmeta{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.chartwrap{height:280px;position:relative;background:linear-gradient(180deg,#0c1728,#0a1422);border:1px solid #1c2b41;border-radius:10px;overflow:hidden}canvas{width:100%;height:100%;display:block}.legend{display:flex;gap:15px;font-size:11px;color:var(--muted);margin-top:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.signalbox{display:grid;grid-template-columns:1fr 1fr;gap:10px}.signal{padding:14px;border-radius:11px;border:1px solid var(--line);background:#101e30}.signal strong{font-size:22px;display:block;margin:5px 0}.signal.buy{border-color:#1c785c;background:#102a28}.signal.sell{border-color:#733247;background:#2a1828}
+.marketstate{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.marketstate:last-child{border:0}.state{font-size:11px;border-radius:20px;padding:5px 8px;background:#172a3c;color:var(--blue)}.state.up{background:#103529;color:var(--green)}.state.down{background:#3a1d2a;color:var(--red)}.state.warn{background:#392f1c;color:var(--amber)}
+.lower{grid-template-columns:1.15fr 1fr 1fr;margin-bottom:14px}.rowitem{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.rowitem:last-child{border:0}.bar{height:6px;border-radius:10px;background:#24334b;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#27c88c,#5da9ff);border-radius:10px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th{text-align:left;color:var(--muted);font-weight:600;padding:11px;border-bottom:1px solid var(--line)}td{padding:12px 11px;border-bottom:1px solid #1c2a3e}tbody tr:last-child td{border:0}
+.strategygrid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.strategy{padding:13px;border:1px solid var(--line);border-radius:11px;background:#101d30}.strategy h3{margin:0 0 7px;font-size:12px}.strategy p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.footer{color:#72849f;font-size:11px;text-align:center;padding:22px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.mainrow,.lower{grid-template-columns:1fr}.strategygrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){header{padding:0 14px}.topright .hide{display:none}main{padding:16px 13px}.pagehead{align-items:flex-start;flex-direction:column}.kpis{grid-template-columns:1fr 1fr}.kvalue{font-size:19px}.strategygrid{grid-template-columns:1fr 1fr}.chartwrap{height:220px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">RL</div><div>RL <span style="color:#5da9ff">TRADING</span><div style="font-size:9px;color:#8fa2bd;letter-spacing:1.4px;font-weight:600">INTELLIGENT MARKET TERMINAL</div></div></div>
+ <div class="topright"><span class="live">● DEMO PREVIEW</span><span class="hide">MT4 / MT5 CONNECTOR: NOT CONNECTED</span><span class="pill" id="clock">--:--:--</span></div>
+</header>
+<main>
+ <div class="pagehead"><div><div class="eyebrow">MULTI-ASSET • MULTI-TIMEFRAME</div><h1>Trading Dashboard</h1><div class="sub">Trend intelligence, market conditions and automated trade signals</div></div>
+ <div class="actions"><select id="symbol"><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>XAUUSD</option><option>AUDUSD</option></select><select id="tf"><option>M15 Entry · H1/H4 Trend</option><option>M5 Entry · M15/H1 Trend</option><option>M30 Entry · H4/D1 Trend</option><option>H1 Entry · H4/D1 Trend</option></select><button id="auto" class="danger">AUTO TRADE: OFF</button></div></div>
+ <div class="notice">SIMULATION / UI PROTOTYPE — Prices, signals and account figures below are illustrative. The BUY/SELL preview buttons below are simulations. This dashboard is not connected to a broker and cannot place trades. Connect a separately tested MT4/MT5 Expert Advisor through a secure bridge before live use.</div>
+ <section class="grid kpis">
+  <div class="card"><div class="klabel">Account balance</div><div class="kvalue">$10,000.00</div><div class="kfoot">Demo illustration</div></div>
+  <div class="card"><div class="klabel">Equity</div><div class="kvalue">$10,124.50</div><div class="kfoot green">+$124.50 floating</div></div>
+  <div class="card"><div class="klabel">Today's P/L</div><div class="kvalue green">+$86.20</div><div class="kfoot">Illustrative · not live</div></div>
+  <div class="card"><div class="klabel">Open positions</div><div class="kvalue">02</div><div class="kfoot">Demo data</div></div>
+  <div class="card"><div class="klabel">Risk per trade</div><div class="kvalue">1.00%</div><div class="kfoot">Daily loss guard: 3%</div></div>
+ </section>
+ <section class="grid mainrow">
+  <div class="card"><div class="cardhead"><div><h2>Price action & trendline analysis</h2><div class="chartmeta" style="margin-top:6px"><span id="chartSymbol">EURUSD</span><span>Entry: M15</span><span class="green">EMA 9</span><span class="blue">EMA 21</span></div></div><span class="state up" id="trendBadge">BULLISH TREND</span></div>
+   <div class="chartwrap"><canvas id="chart"></canvas></div><div class="legend"><span><i class="dot" style="background:#23c483"></i>EMA 9</span><span><i class="dot" style="background:#5da9ff"></i>EMA 21</span><span><i class="dot" style="background:#f6bd4b"></i>Support trendline</span><span><i class="dot" style="background:#ff647c"></i>Resistance trendline</span></div>
+  </div>
+  <div class="card"><div class="cardhead"><h2>BUY / SELL signal display</h2><span class="state">DEMO SIGNAL PREVIEW</span></div>
+   <div class="signalbox">
+    <div class="signal buy" id="buySignalCard"><span class="muted">BUY SIGNAL</span><strong class="green" id="buySignalText">BUY</strong><small id="buySignalNote">Bullish setup · demo example</small><div class="bar"><i id="buySignalBar" style="width:78%"></i></div><small id="buySignalScore">Confidence: 78 / 100</small></div>
+    <div class="signal sell" id="sellSignalCard"><span class="muted">SELL SIGNAL</span><strong class="red" id="sellSignalText">WAIT</strong><small id="sellSignalNote">Bearish setup not confirmed</small><div class="bar"><i id="sellSignalBar" style="width:22%;background:linear-gradient(90deg,#ff647c,#f6bd4b)"></i></div><small id="sellSignalScore">Confidence: 22 / 100</small></div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="demoBuy" class="primary">Preview BUY signal</button><button id="demoSell" class="danger">Preview SELL signal</button><button id="demoWait">Preview WAIT</button></div>
+   <div style="margin-top:16px"><div class="rowitem"><span class="muted">Signal confidence score</span><b class="green" id="overallConfidence">78 / 100</b></div><div class="bar"><i id="overallBar" style="width:78%"></i></div>
+   <div class="rowitem"><span class="muted">Entry conditions</span><b class="green" id="entryConditions">4 / 5 aligned</b></div><div class="rowitem"><span class="muted">Suggested action</span><b id="suggestedAction">BUY setup · wait for candle close</b></div><div class="rowitem"><span class="muted">Stop loss model</span><b>2.0 × ATR</b></div><div class="rowitem"><span class="muted">Take profit model</span><b>2.0R</b></div></div>
+  </div>
+ </section>
+ <section class="grid lower">
+  <div class="card"><div class="cardhead"><h2>Market situation</h2><span class="state warn">LIVE FEED NEEDED</span></div>
+   <div class="marketstate"><span>H4 · Primary trend</span><b class="green">BULLISH</b></div><div class="marketstate"><span>H1 · Trend confirmation</span><b class="green">BULLISH</b></div><div class="marketstate"><span>M15 · Entry structure</span><b>Pullback</b></div><div class="marketstate"><span>ADX · Trend strength</span><b>26.4 · Strong</b></div><div class="marketstate"><span>Volatility regime</span><b class="state">NORMAL</b></div><div class="marketstate"><span>Market condition</span><b class="state up">TRENDING</b></div>
+  </div>
+  <div class="card"><div class="cardhead"><h2>Strategy confirmation</h2><span class="muted">Illustrative values</span></div>
+   <div class="rowitem"><span>EMA 9 / EMA 21</span><b class="green">Bullish ✓</b></div><div class="rowitem"><span>RSI (14)</span><b>58.2 · Neutral/Bullish</b></div><div class="rowitem"><span>MACD (12,26,9)</span><b class="green">Positive ✓</b></div><div class="rowitem"><span>ADX (14)</span><b class="green">26.4 ✓</b></div><div class="rowitem"><span>Support / resistance</span><b class="green">Mapped ✓</b></div><div class="rowitem"><span>H1 + H4 alignment</span><b class="green">Aligned ✓</b></div>
+  </div>
+  <div class="card"><div class="cardhead"><h2>Risk & trade controls</h2><span class="state">SAFE MODE</span></div>
+   <div class="rowitem"><span>Risk per trade</span><b>1.0%</b></div><div class="rowitem"><span>Daily max loss</span><b>3.0%</b></div><div class="rowitem"><span>Reward / risk</span><b>2.0 : 1</b></div><div class="rowitem"><span>Max positions / symbol</span><b>1</b></div><div class="rowitem"><span>Martingale recovery</span><b class="green">OFF</b></div><div class="rowitem"><span>Spread filter</span><b>Broker setting needed</b></div>
+  </div>
+ </section>
+ <section class="card" style="margin-bottom:14px"><div class="cardhead"><h2>Trading strategies included</h2><span class="muted">Signal filters · not guarantees</span></div>
+  <div class="grid strategygrid">
+   <div class="strategy"><h3>01 · Trend following</h3><p>H4/H1 EMA alignment, swing highs/lows and market structure to establish directional bias.</p></div>
+   <div class="strategy"><h3>02 · RSI momentum</h3><p>RSI 14 momentum filter. Avoid chasing extended readings; use with price confirmation.</p></div>
+   <div class="strategy"><h3>03 · MACD confirmation</h3><p>MACD main/signal relationship confirms momentum direction, not a standalone entry.</p></div>
+   <div class="strategy"><h3>04 · Support & resistance</h3><p>Recent confirmed swing points define potential support, resistance and breakout zones.</p></div>
+   <div class="strategy"><h3>05 · ADX market filter</h3><p>ADX 14 screens weak or ranging conditions. A high ADX measures strength, not direction.</p></div>
+   <div class="strategy"><h3>06 · ATR volatility sizing</h3><p>ATR-based stop distance adapts to volatility; position size targets 1% risk subject to broker limits.</p></div>
+   <div class="strategy"><h3>07 · Multi-timeframe</h3><p>H4 and H1 define the trend; M15 evaluates the entry using closed candles.</p></div>
+   <div class="strategy"><h3>08 · Risk management</h3><p>2R target, trailing stop, one position per symbol and daily equity-loss entry lock.</p></div>
+  </div>
+ </section>
+ <section class="card"><div class="cardhead"><h2>Recent signal & trade activity</h2><span class="muted">Sample rows</span></div><div class="tablewrap"><table><thead><tr><th>TIME</th><th>SYMBOL</th><th>TIMEFRAME</th><th>SIGNAL</th><th>MARKET</th><th>ENTRY FILTERS</th><th>STATUS</th></tr></thead><tbody>
+ <tr><td>09:42:18</td><td>EURUSD</td><td>M15 / H1 / H4</td><td class="green">BUY</td><td>Trending</td><td>4 / 5</td><td><span class="state up">Waiting close</span></td></tr>
+ <tr><td>09:35:02</td><td>XAUUSD</td><td>M15 / H1 / H4</td><td class="red">SELL</td><td>Volatile</td><td>2 / 5</td><td><span class="state warn">Filtered</span></td></tr>
+ <tr><td>09:28:44</td><td>GBPUSD</td><td>M15 / H1 / H4</td><td>—</td><td>Sideways</td><td>1 / 5</td><td><span class="state">No trade</span></td></tr>
+ </tbody></table></div>
+ </section>
+ <div class="footer">RL Trading • Front-end dashboard concept • Sample data only • Not financial advice</div>
+</main>
+<script>
+const clock=document.getElementById('clock');function tick(){clock.textContent=new Date().toLocaleTimeString()}tick();setInterval(tick,1000);
+const auto=document.getElementById('auto');auto.addEventListener('click',()=>{const on=auto.textContent.includes('OFF');auto.textContent='AUTO TRADE: '+(on?'ON':'OFF');auto.className=on?'primary':'danger';document.querySelector('.notice').textContent=on?'PREVIEW ONLY — Auto-trading toggle is a visual prototype. It does not connect to MT4/MT5 or place orders.':'SIMULATION / UI PROTOTYPE — Prices, signals and account figures are illustrative. No broker connection is active.';});
+const sym=document.getElementById('symbol');sym.addEventListener('change',()=>document.getElementById('chartSymbol').textContent=sym.value);
+function draw(){const c=document.getElementById('chart'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);let w=r.width,h=r.height;
+x.strokeStyle='#1c2b41';x.lineWidth=1;for(let i=1;i<6;i++){let y=h*i/6;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}for(let i=1;i<9;i++){let xx=w*i/9;x.beginPath();x.moveTo(xx,0);x.lineTo(xx,h);x.stroke()}
+let vals=[],v=h*.55;for(let i=0;i<62;i++){v+=Math.sin(i*.55)*2.1+(i>28?-.15:.55)+(Math.random()-.48)*7;vals.push(v)}
+let min=Math.min(...vals)-25,max=Math.max(...vals)+25,py=a=>h-((a-min)/(max-min))*h;
+function line(color,offset,amp){x.beginPath();x.strokeStyle=color;x.lineWidth=1.7;vals.forEach((a,i)=>{let y=py(a+offset+Math.sin(i*.12)*amp);let xx=i*w/62;if(i===0)x.moveTo(xx,y);else x.lineTo(xx,y)});x.stroke()}
+for(let i=0;i<vals.length;i++){let xx=i*w/62,yy=py(vals[i]),open=py(vals[i]+(Math.random()-.5)*12),up=vals[i]<vals[Math.max(0,i-1)];x.strokeStyle=up?'#23c483':'#ff647c';x.fillStyle=x.strokeStyle;x.beginPath();x.moveTo(xx,yy-7);x.lineTo(xx,yy+7);x.stroke();x.fillRect(xx-2,Math.min(yy,open),4,Math.max(3,Math.abs(open-yy)))}
+line('#23c483',-7,1.5);line('#5da9ff',-17,2.2);
+x.setLineDash([5,5]);x.strokeStyle='#f6bd4b';x.beginPath();x.moveTo(0,h*.76);x.lineTo(w,h*.57);x.stroke();x.strokeStyle='#ff647c';x.beginPath();x.moveTo(0,h*.25);x.lineTo(w,h*.36);x.stroke();x.setLineDash([]);
+x.fillStyle='#8fa2bd';x.font='10px Arial';x.fillText('Illustrative price chart — not market data',12,16)}
+window.addEventListener('resize',draw);draw();
+
+function setPreviewSignal(side){
+ const buyCard=document.getElementById('buySignalCard'), sellCard=document.getElementById('sellSignalCard');
+ const bt=document.getElementById('buySignalText'), st=document.getElementById('sellSignalText');
+ const bn=document.getElementById('buySignalNote'), sn=document.getElementById('sellSignalNote');
+ const bb=document.getElementById('buySignalBar'), sb=document.getElementById('sellSignalBar');
+ const bs=document.getElementById('buySignalScore'), ss=document.getElementById('sellSignalScore');
+ const overall=document.getElementById('overallConfidence'), ob=document.getElementById('overallBar');
+ const entries=document.getElementById('entryConditions'), action=document.getElementById('suggestedAction');
+ buyCard.classList.remove('buy'); sellCard.classList.remove('sell');
+ if(side==='BUY'){
+  buyCard.classList.add('buy'); bt.textContent='BUY'; st.textContent='WAIT';
+  bn.textContent='Bullish conditions preview'; sn.textContent='Bearish conditions not confirmed';
+  bb.style.width='82%'; sb.style.width='18%'; bs.textContent='Confidence: 82 / 100'; ss.textContent='Confidence: 18 / 100';
+  overall.textContent='82 / 100'; overall.className='green'; ob.style.width='82%';
+  entries.textContent='5 / 5 aligned (demo)'; entries.className='green'; action.textContent='BUY setup · wait for candle close';
+ } else if(side==='SELL'){
+  sellCard.classList.add('sell'); bt.textContent='WAIT'; st.textContent='SELL';
+  bn.textContent='Bullish conditions not confirmed'; sn.textContent='Bearish conditions preview';
+  bb.style.width='16%'; sb.style.width='84%'; bs.textContent='Confidence: 16 / 100'; ss.textContent='Confidence: 84 / 100';
+  overall.textContent='84 / 100'; overall.className='red'; ob.style.width='84%';
+  entries.textContent='5 / 5 aligned (demo)'; entries.className='red'; action.textContent='SELL setup · wait for candle close';
+ } else {
+  bt.textContent='WAIT'; st.textContent='WAIT';
+  bn.textContent='Bullish conditions not confirmed'; sn.textContent='Bearish conditions not confirmed';
+  bb.style.width='35%'; sb.style.width='35%'; bs.textContent='Confidence: 35 / 100'; ss.textContent='Confidence: 35 / 100';
+  overall.textContent='35 / 100'; overall.className='amber'; ob.style.width='35%';
+  entries.textContent='2 / 5 aligned'; entries.className='amber'; action.textContent='NO TRADE · market filter';
+ }
+}
+document.getElementById('demoBuy').addEventListener('click',()=>setPreviewSignal('BUY'));
+document.getElementById('demoSell').addEventListener('click',()=>setPreviewSignal('SELL'));
+document.getElementById('demoWait').addEventListener('click',()=>setPreviewSignal('WAIT'));
+
+</script>
+</body></html>
